@@ -4,8 +4,8 @@
         <title>Carnet de Recettes</title>
         <item>
             <title>1.0.2</title>
-            <pubDate>Mon, 16 Nov 2026 17:07:09 -0500</pubDate>
-            <sparkle:version>61</sparkle:version>
+            <pubDate>Tue, 24 Nov 2026 12:49:38 -0500</pubDate>
+            <sparkle:version>62</sparkle:version>
             <sparkle:shortVersionString>1.0.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description sparkle:format="markdown"><![CDATA[
@@ -13,10 +13,16 @@
 
 ## Nouveautés
 
-- Correction : choisir une autre bibliothèque pour la semaine ne mélange plus les repas de deux familles.
-
+- Partager une bibliothèque ouvre directement le partage collaboratif, sans risque d’envoyer une simple copie.
+- Les recettes partagées ou encore dans iCloud restent visibles et se mettent à jour dès leur arrivée.
+- Les bibliothèques partagées sont détectées même dans un sous-dossier et restent à jour sur tous les onglets.
+- Les recettes de l’Atelier peuvent s’ajouter à la semaine, avec leur photo.
+- Une recette de l’Atelier cuisinée se range d’un geste dans une bibliothèque.
+- Pour ajouter à la semaine, on choisit entre la Bibliothèque et l’Atelier.
+- Sur iPad et Mac, une recette ouverte depuis Semaine reste dans Semaine.
+- Une recette déjà traduite se rouvre aussitôt traduite, avec un bouton plus clair.
 ]]></description>
-            <enclosure url="https://github.com/MaxiG0D/carnet-de-recettes-site/releases/download/mac-1.0.2-61/Carnet-de-Recettes.zip" length="16295697" type="application/octet-stream" sparkle:edSignature="j5IKcHmqeqG/vn4LDT5iXNiYW33KeZwHkftgosaACa3RZ1/+wYGZzXG19TCXXZvGMl685I/rnnQRe3x8YWbCAQ=="/>
+            <enclosure url="https://github.com/MaxiG0D/carnet-de-recettes-site/releases/download/mac-1.0.2-62/Carnet-de-Recettes.zip" length="16954948" type="application/octet-stream" sparkle:edSignature="gVn4wGD7hT1tYbR1Fd36oBB/LydsKzqU8mDDRmXSHU4818R7pj91dp4yMEuJf/VByGY/m+4yVN4cvKbeGg17DA=="/>
         </item>
     </channel>
 </rss>

@@ -1,8 +1,15 @@
 {
  "version": "1.0.2",
- "build": 61,
- "zip": "https://github.com/MaxiG0D/carnet-de-recettes-site/releases/download/mac-1.0.2-61/Carnet-de-Recettes.zip",
+ "build": 62,
+ "zip": "https://github.com/MaxiG0D/carnet-de-recettes-site/releases/download/mac-1.0.2-62/Carnet-de-Recettes.zip",
  "notes": [
-  "Correction : choisir une autre bibliothèque pour la semaine ne mélange plus les repas de deux familles."
+  "Partager une bibliothèque ouvre directement le partage collaboratif, sans risque d’envoyer une simple copie.",
+  "Les recettes partagées ou encore dans iCloud restent visibles et se mettent à jour dès leur arrivée.",
+  "Les bibliothèques partagées sont détectées même dans un sous-dossier et restent à jour sur tous les onglets.",
+  "Les recettes de l’Atelier peuvent s’ajouter à la semaine, avec leur photo.",
+  "Une recette de l’Atelier cuisinée se range d’un geste dans une bibliothèque.",
+  "Pour ajouter à la semaine, on choisit entre la Bibliothèque et l’Atelier.",
+  "Sur iPad et Mac, une recette ouverte depuis Semaine reste dans Semaine.",
+  "Une recette déjà traduite se rouvre aussitôt traduite, avec un bouton plus clair."
  ]
 }
