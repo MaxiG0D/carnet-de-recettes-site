@@ -22,6 +22,23 @@ async function lookup(env, id, dev) {
   };
 }
 
+// Interface text only; the recipe's own words are never translated.
+const T = {
+  en: { open: 'Open in the app', pdf: 'Save as PDF', prep: 'Prep', cook: 'Cook', total: 'Total', por: 'Servings',
+        ing: 'Ingredients', method: 'Method', ingN: ['ingredient', 'ingredients'], stepN: ['step', 'steps'], nf: 'Recipe not found' },
+  fr: { open: 'Ouvrir dans l’app', pdf: 'Enregistrer en PDF', prep: 'Préparation', cook: 'Cuisson', total: 'Total', por: 'Portions',
+        ing: 'Ingrédients', method: 'Préparation', ingN: ['ingrédient', 'ingrédients'], stepN: ['étape', 'étapes'], nf: 'Recette introuvable' },
+};
+// French only when the browser's top-ranked language that we support is French.
+function pickLang(request) {
+  const h = request.headers.get('Accept-Language') || '';
+  const langs = h.split(',').map((p, i) => { const [tag, q] = p.trim().split(';q='); return { tag: tag.toLowerCase(), q: q ? parseFloat(q) : 1, i }; })
+    .filter(x => x.tag && x.q > 0).sort((a, b) => b.q - a.q || a.i - b.i);
+  for (const { tag } of langs) { if (tag.startsWith('fr')) return 'fr'; if (tag.startsWith('en')) return 'en'; }
+  return 'en';
+}
+const plural = (n, [one, many]) => n > 1 ? many : one;
+
 const ICON = {
   prep: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
   cook: '<svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.2-4 2.5-5 .2 1.6 1 2.6 2 3 .6-2.6.5-5.2.5-8z"/></svg>',
@@ -39,11 +56,12 @@ function list(lines, step) {
   return { html, n };
 }
 
-function page(env, r, url, imgURL, id, dev) {
+function page(env, r, url, imgURL, id, dev, lang) {
+  const L = T[lang];
   const ing = list(r.ing), st = list(r.steps, true);
-  const stats = [['prep', 'Préparation', r.prep], ['cook', 'Cuisson', r.cook], ['time', 'Total', r.time], ['por', 'Portions', r.por]].filter(x => x[2]);
+  const stats = [['prep', L.prep, r.prep], ['cook', L.cook, r.cook], ['time', L.total, r.time], ['por', L.por, r.por]].filter(x => x[2]);
   const desc = [r.time, r.por].filter(Boolean).join(' · ');
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(r.t)}</title>
 <meta property="og:title" content="${esc(r.t)}"><meta property="og:site_name" content="Carnet de Recettes"><meta property="og:type" content="article"><meta property="og:url" content="${esc(url)}">
 ${desc ? `<meta property="og:description" content="${esc(desc)}">` : ''}
@@ -51,16 +69,16 @@ ${desc ? `<meta property="og:description" content="${esc(desc)}">` : ''}
 <link rel="icon" href="${env.SITE}/icon.png"><link rel="apple-touch-icon" href="${env.SITE}/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="${env.SITE}/r/recipe.css?v=7"></head><body>
-<nav class="top"><a class="act open" href="carnetderecettes://shared?id=${esc(id)}${dev ? '&dev=1' : ''}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg>Ouvrir dans l’app</a>${r.pdf ? `<a class="act" href="${esc(url.replace(/[?#].*$/, '').replace(/\/$/, ''))}/fiche.pdf${dev ? '?dev' : ''}" download><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>Enregistrer en PDF</a>` : ''}</nav><main>
+<link rel="stylesheet" href="${env.SITE}/r/recipe.css?v=8"></head><body>
+<nav class="top"><a class="act open" href="carnetderecettes://shared?id=${esc(id)}${dev ? '&dev=1' : ''}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg>${L.open}</a>${r.pdf ? `<a class="act" href="${esc(url.replace(/[?#].*$/, '').replace(/\/$/, ''))}/fiche.pdf${dev ? '?dev' : ''}" download><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>${L.pdf}</a>` : ''}</nav><main>
 <header class="hero${imgURL ? '' : ' plain'}">${imgURL ? `<img src="${esc(imgURL)}" alt="">` : ''}<h1>${esc(r.t)}</h1></header>
 ${stats.length ? `<div class="stats">${stats.map(([i, k, v]) => `<div>${ICON[i]}<span><small>${k}</small><strong>${esc(v)}</strong></span></div>`).join('')}</div>` : ''}
-<div class="body"><section class="ing card"><h2>Ingrédients</h2><p class="count">${ing.n} ingrédient${ing.n > 1 ? 's' : ''}</p><ul>${ing.html}</ul></section>
-<section class="steps"><h2>Préparation</h2><p class="count">${st.n} étape${st.n > 1 ? 's' : ''}</p><ol>${st.html}</ol></section></div>
+<div class="body"><section class="ing card"><h2>${L.ing}</h2><p class="count">${ing.n} ${plural(ing.n, L.ingN)}</p><ul>${ing.html}</ul></section>
+<section class="steps"><h2>${L.method}</h2><p class="count">${st.n} ${plural(st.n, L.stepN)}</p><ol>${st.html}</ol></section></div>
 </main></body></html>`;
 }
 
-const notFound = env => new Response(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recette introuvable</title><link rel="stylesheet" href="${env.SITE}/r/recipe.css?v=7"></head><body><main><header class="hero plain"><h1>Recette introuvable</h1></header></main></body></html>`,
+const notFound = (env, lang) => new Response(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${T[lang].nf}</title><link rel="stylesheet" href="${env.SITE}/r/recipe.css?v=8"></head><body><main><header class="hero plain"><h1>${T[lang].nf}</h1></header></main></body></html>`,
   { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 
 // Universal Links: lets iOS and macOS open /r/<id> in the app when it is installed.
@@ -83,12 +101,15 @@ export default {
     if (!m) return Response.redirect(env.SITE + '/', 302);
     const [, id, wantsPhoto] = m, dev = url.searchParams.has('dev');
 
+    // The page text depends on the visitor's language, so it is part of the cache key (photo and PDF are not).
+    const lang = pickLang(request);
     const cache = caches.default;
-    const hit = await cache.match(request);
+    const key = (wantsPhoto ? request : new Request(url.href + (url.search ? '&' : '?') + '_lang=' + lang));
+    const hit = await cache.match(key);
     if (hit) return hit;
 
     const r = await lookup(env, id, dev).catch(() => null);
-    if (!r) return notFound(env);
+    if (!r) return notFound(env, lang);
 
     let res;
     if (wantsPhoto === '/fiche.pdf') {
@@ -108,9 +129,9 @@ export default {
       res = new Response(img.body, { headers: { 'Content-Type': img.headers.get('Content-Type') || 'image/jpeg', 'Cache-Control': 'public, max-age=604800' } });
     } else {
       const imgURL = (r.photo || r.source) ? `${url.origin}/r/${id}/photo.jpg${dev ? '?dev' : ''}` : null;
-      res = new Response(page(env, r, url.href, imgURL, id, dev), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
+      res = new Response(page(env, r, url.href, imgURL, id, dev, lang), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'Vary': 'Accept-Language' } });
     }
-    ctx.waitUntil(cache.put(request, res.clone()));
+    ctx.waitUntil(cache.put(key, res.clone()));
     return res;
   },
 };
